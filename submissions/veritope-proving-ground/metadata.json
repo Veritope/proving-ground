@@ -1,8 +1,8 @@
 {
   "team": "Veritope",
-  "model_name": "Veritope Proving Ground v13.0 (Human Body Atlas v1.3 · TIER_0)",
-  "short_id": "veritope-proving-ground-v13",
-  "date_utc": "2026-12-29",
+  "model_name": "Veritope Proving Ground (33-Organ Human Body Atlas \u00b7 TIER_0)",
+  "short_id": "veritope-proving-ground",
+  "date_utc": "2026-12-30",
   "zero_network_airgapped": true,
   "uses_post_trial_data": false,
   "track3_recorded_dev_val_balanced_accuracy": 0.6279,

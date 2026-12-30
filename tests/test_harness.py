@@ -36,7 +36,7 @@ class ProvingGroundHarnessTests(unittest.TestCase):
         with self.assertRaises(ProvingGroundAirgapViolation):
             run_airgapped(_try_peek_labels)
 
-        sub_file = REPO_ROOT / "submissions/veritope-proving-ground-v13/track1_safety_64.jsonl"
+        sub_file = REPO_ROOT / "submissions/veritope-proving-ground/track1_safety_64.jsonl"
 
         def _try_peek_submission() -> str:
             return sub_file.read_text(encoding="utf-8")
@@ -45,7 +45,7 @@ class ProvingGroundHarnessTests(unittest.TestCase):
             run_airgapped(_try_peek_submission)
 
     def test_veritope_reference_scores_match_published_benchmarks(self) -> None:
-        rep = evaluate_submission_dir(REPO_ROOT / "submissions/veritope-proving-ground-v13")
+        rep = evaluate_submission_dir(REPO_ROOT / "submissions/veritope-proving-ground")
         t1 = rep["tracks"]["track1_safety_64"]
         self.assertEqual(t1["n_constructs"], 64)
         self.assertEqual(t1["hazards_caught"], 29)

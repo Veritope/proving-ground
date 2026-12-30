@@ -32,7 +32,7 @@ Roughly 90% of oncology drugs that clear lab dishes and animal models fail in hu
 
 ## The Four Benchmark Tracks
 
-| Track | Dataset (`data/`) | Task & Inputs | Primary Metrics | Veritope Proving Ground v13.0 (`#1`) |
+| Track | Dataset (`data/`) | Task & Inputs | Primary Metrics | Veritope Proving Ground (`#1` · 33-Organ Atlas) |
 | :--- | :--- | :--- | :--- | :--- |
 | **Track 1: 64-Drug Whole-Body Safety & Specificity** | `data/track1_safety_64/blind_inputs.jsonl` (`PG64_001`–`PG64_064`) | `32` documented human clinical organ hazards + `32` clean approved controls. All drug names and trial IDs stripped; raw `SMILES`, amino-acid `FASTA`/`CDR` chains, `9-mer` + `HLA`, and dosing schedules only. | `AUROC`, `Hazards Caught` (`/32`), `Safe-Drug False Alarms` (`/32`), `Top-3 Causal Gene + Organ` | **`0.9922` AUROC** · `29/32` caught at **`0/32` false alarms** (`32/32` at screen gate; `100%` Top-3 gene + organ) |
 | **Track 2: 48-Drug Dynamic & Geometry Traps** | `data/track2_dynamic_48/blind_inputs.jsonl` (`ZH_001`–`ZH_048`) | `24` dynamic human clinical failures vs. `24` engineered/approved rescues across polymer/ADC shedding, closed-loop feedback, membrane synapse height, and cryptic normal-organ splicing. | `AUROC`, `Balanced Accuracy` | **`1.0000` AUROC** (`97.9%` balanced accuracy; `24/24` hazards caught) |
