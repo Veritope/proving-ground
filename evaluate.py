@@ -2,6 +2,7 @@
 """Evaluate one or all submissions across the Veritope Proving Ground benchmark tracks."""
 from __future__ import annotations
 
+from collections import Counter
 import argparse
 import json
 from pathlib import Path
@@ -39,6 +40,25 @@ def evaluate_submission_dir(sub_dir: Path, data_dir: Path | None = None) -> dict
         "tracks": {},
     }
 
+    t3_dev_file = sub_dir / "track3_dev_val_81.jsonl"
+    if t3_dev_file.is_file():
+        t3_labels = load_jsonl(data_root / "track3_clinical_trials/dev_val_81_labels.jsonl")
+        report["tracks"]["track3_dev_val_81"] = score_clinical_trials_track(
+            load_jsonl(t3_dev_file),
+            t3_labels,
+            split_name="dev_val_81",
+        )
+
+    t3_hold_file = sub_dir / "track3_sealed_holdout_126.jsonl"
+    if t3_hold_file.is_file():
+        t3_hold_in = load_jsonl(data_root / "track3_clinical_trials/sealed_holdout_126_unlabeled.jsonl")
+        report["tracks"]["track3_sealed_holdout_126"] = verify_unlabeled_trial_predictions(
+            load_jsonl(t3_hold_file),
+            t3_hold_in,
+            id_key="case_id",
+            track_id="track3_sealed_holdout_126",
+        )
+
     t1_file = sub_dir / "track1_safety_64.jsonl"
     if t1_file.is_file():
         t1_labels = load_jsonl(data_root / "track1_safety_64/reference_labels.jsonl")
@@ -47,6 +67,16 @@ def evaluate_submission_dir(sub_dir: Path, data_dir: Path | None = None) -> dict
             t1_labels,
             track_id="track1_safety_64",
             check_attribution=True,
+        )
+
+    t3_mech_file = sub_dir / "track3_mechano_80.jsonl"
+    if t3_mech_file.is_file():
+        t3_mech_labels = load_jsonl(data_root / "track3_mechano_80/reference_labels.jsonl")
+        report["tracks"]["track3_mechano_80"] = score_binary_safety_track(
+            load_jsonl(t3_mech_file),
+            t3_mech_labels,
+            track_id="track3_mechano_80",
+            check_attribution=False,
         )
 
     t2_file = sub_dir / "track2_dynamic_48.jsonl"
@@ -59,43 +89,23 @@ def evaluate_submission_dir(sub_dir: Path, data_dir: Path | None = None) -> dict
             check_attribution=False,
         )
 
-    t3_dev_file = sub_dir / "track3_dev_val_81.jsonl"
-    if t3_dev_file.is_file():
-        t3_labels = load_jsonl(data_root / "track3_clinical_trials/dev_val_81_labels.jsonl")
-        report["tracks"]["track3_dev_val_81"] = score_clinical_trials_track(
-            load_jsonl(t3_dev_file),
-            t3_labels,
-            split_name="dev_val_81",
-        )
-    elif "track3_recorded_dev_val_balanced_accuracy" in meta:
-        report["tracks"]["track3_dev_val_81"] = {
-            "track_id": "track3_dev_val_81",
-            "n_trials": 81,
-            "balanced_accuracy": float(meta["track3_recorded_dev_val_balanced_accuracy"]),
-            "multilayer_balanced_accuracy": meta.get("track3_recorded_multilayer_dev_val_balanced_accuracy"),
-            "train_nested_family_cv": meta.get("track3_recorded_train_nested_family_cv"),
-            "source": "recorded_full_atlas_benchmark",
-        }
-
-    t3_hold_file = sub_dir / "track3_sealed_holdout_126.jsonl"
-    if t3_hold_file.is_file():
-        t3_hold_in = load_jsonl(data_root / "track3_clinical_trials/sealed_holdout_126_unlabeled.jsonl")
-        report["tracks"]["track3_sealed_holdout_126"] = verify_unlabeled_trial_predictions(
-            load_jsonl(t3_hold_file),
-            t3_hold_in,
-            id_key="case_id",
-            track_id="track3_sealed_holdout_126",
-        )
-
     t4_file = sub_dir / "track4_prospective_2027.jsonl"
     if t4_file.is_file():
+        t4_rows = load_jsonl(t4_file)
         t4_in = load_jsonl(data_root / "track4_prospective_2027/prospective_2027_11.jsonl")
-        report["tracks"]["track4_prospective_2027"] = verify_unlabeled_trial_predictions(
-            load_jsonl(t4_file),
+        verified = verify_unlabeled_trial_predictions(
+            t4_rows,
             t4_in,
             id_key="prediction_id",
             track_id="track4_prospective_2027",
         )
+        counts = Counter(r["predicted_outcome_class"] for r in t4_rows)
+        verified["class_counts"] = {
+            "clean_clinical_response": int(counts.get("clean_clinical_response", 0)),
+            "toxicity_failure": int(counts.get("toxicity_failure", 0)),
+            "efficacy_or_sink_failure": int(counts.get("efficacy_or_sink_failure", 0)),
+        }
+        report["tracks"]["track4_prospective_2027"] = verified
 
     if not report["tracks"]:
         raise ValueError(f"{sub_dir}: no track prediction files found")
@@ -105,36 +115,52 @@ def evaluate_submission_dir(sub_dir: Path, data_dir: Path | None = None) -> dict
 
 
 def format_leaderboard_table(reports: list[dict[str, Any]]) -> str:
-    def _sort_key(r: dict[str, Any]) -> tuple[float, float, float]:
+    def _sort_key(r: dict[str, Any]) -> tuple[float, float, float, float]:
+        t3_clin = r["tracks"].get("track3_dev_val_81", {})
         t1 = r["tracks"].get("track1_safety_64", {})
+        t3_mech = r["tracks"].get("track3_mechano_80", {})
         t2 = r["tracks"].get("track2_dynamic_48", {})
-        t3 = r["tracks"].get("track3_dev_val_81", {})
         return (
+            float(t3_clin.get("balanced_accuracy", -1.0)),
             float(t1.get("auroc", -1.0)),
+            float(t3_mech.get("auroc", -1.0)),
             float(t2.get("auroc", -1.0)),
-            float(t3.get("balanced_accuracy", -1.0)),
         )
 
     ordered = sorted(reports, key=_sort_key, reverse=True)
     lines = [
-        "| Rank | Pipeline / Model | Track 1: 64-Drug Safety (Caught · False Alarms · AUROC) | Track 2: 48-Drug Dynamic AUROC | Track 3: 81-Trial Validation BalAcc | 2027 Trials Locked |",
+        "| Rank | Pipeline / Model | ★ Clinical Trial Hill-Climb (1,560 Train → 81 Unseen-Family Test) | 64-Drug Whole-Body Safety | 80-Drug Scarred-Organ & Force | 48-Drug Dynamic & Bridge Height |",
         "| :--- | :--- | :--- | :--- | :--- | :--- |",
     ]
     for idx, rep in enumerate(ordered, start=1):
+        t3_clin = rep["tracks"].get("track3_dev_val_81")
         t1 = rep["tracks"].get("track1_safety_64")
+        t3_mech = rep["tracks"].get("track3_mechano_80")
         t2 = rep["tracks"].get("track2_dynamic_48")
-        t3 = rep["tracks"].get("track3_dev_val_81")
-        t4 = rep["tracks"].get("track4_prospective_2027")
 
-        t1_str = (
-            f"{t1['hazards_caught']}/32 caught · {t1['safe_drugs_falsely_flagged']}/32 false alarms · `{t1['auroc']:.3f}`"
-            if t1
-            else "—"
+        t3_clin_str = (
+            f"**{t3_clin['balanced_accuracy']*100:.1f}%** bal (`{t3_clin['accuracy']*100:.1f}%` acc · Brier `{t3_clin['brier_score']:.3f}`)"
+            if t3_clin
+            else "Not evaluated"
         )
-        t2_str = f"`{t2['auroc']:.3f}` ({t2['balanced_accuracy']*100:.1f}% acc)" if t2 else "—"
-        t3_str = f"`{t3['balanced_accuracy']*100:.1f}%`" if t3 else "—"
-        t4_str = f"Yes (`{t4['n_items']}/11`)" if t4 else "—"
-        lines.append(f"| #{idx} | **{rep['model_name']}** ({rep['team']}) | {t1_str} | {t2_str} | {t3_str} | {t4_str} |")
+        t1_str = (
+            f"{t1['hazards_caught']}/32 caught · {t1['safe_drugs_falsely_flagged']}/32 FP · `{t1['auroc']:.3f}`"
+            if t1
+            else "Not evaluated"
+        )
+        t3_mech_str = (
+            f"{t3['hazards_caught']}/40 caught · {t3['safe_drugs_falsely_flagged']}/40 FP · `{t3['auroc']:.3f}`"
+            if (t3 := t3_mech)
+            else "Not evaluated"
+        )
+        t2_str = (
+            f"{t2['hazards_caught']}/24 caught · `{t2['auroc']:.3f}` ({t2['balanced_accuracy']*100:.1f}%)"
+            if t2
+            else "Not evaluated"
+        )
+        lines.append(
+            f"| #{idx} | **{rep['model_name']}** ({rep['team']}) | {t3_clin_str} | {t1_str} | {t3_mech_str} | {t2_str} |"
+        )
     return "\n".join(lines)
 
 

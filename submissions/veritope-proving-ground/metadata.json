@@ -5,8 +5,5 @@
   "date_utc": "2026-12-30",
   "zero_network_airgapped": true,
   "uses_post_trial_data": false,
-  "track3_recorded_dev_val_balanced_accuracy": 0.6279,
-  "track3_recorded_multilayer_dev_val_balanced_accuracy": 0.6489,
-  "track3_recorded_train_nested_family_cv": 0.5379,
   "url": "https://veritope.com/notes/whole-body-atlas/"
 }

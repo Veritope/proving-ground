@@ -19,10 +19,10 @@ from examples.my_pipeline import generate_submission
 
 
 def main() -> None:
-    print("=" * 86)
-    print("  VERITOPE PROVING GROUND — OPEN PRECLINICAL & CLINICAL BENCHMARK QUICKSTART")
+    print("=" * 94)
+    print("  VERITOPE PROVING GROUND — 1,560-TRIAL CLINICAL HILL-CLIMB & DRUG-SAFETY QUICKSTART")
     print("  Zero external pip dependencies · Air-gapped sys.addaudithook inference guard")
-    print("=" * 86)
+    print("=" * 94)
 
     sub_root = REPO_ROOT / "submissions"
     reports = [
@@ -34,25 +34,24 @@ def main() -> None:
     with tempfile.TemporaryDirectory() as tmp:
         starter_dir = generate_submission(
             team_slug="your-starter-template",
-            model_name="Starter Template (examples/my_pipeline.py)",
+            model_name="Starter Template (train_1560 · examples/my_pipeline.py)",
             out_root=Path(tmp),
         )
         starter_rep = evaluate_submission_dir(starter_dir)
         reports.append(starter_rep)
 
-    print("\nLIVE BENCHMARK STANDINGS (Can your pipeline beat #1?):\n")
+    print("\nLIVE BENCHMARK STANDINGS (Train on 1,560 trials — can your pipeline beat #1?):\n")
     print(format_leaderboard_table(reports))
 
-    print("\n" + "-" * 86)
-    print("HOW TO TEST YOUR OWN MODEL & ENTER THE LEADERBOARD:")
-    print("  1. Edit the predict_* functions in examples/my_pipeline.py with your model.")
-    print("  2. Generate your submission bundle:")
+    print("\n" + "-" * 94)
+    print("HOW TO TRAIN ON 1,560 CLINICAL TRIALS & CHALLENGE #1:")
+    print("  1. Fit your model on data/track3_clinical_trials/train_1560.jsonl inside examples/my_pipeline.py.")
+    print("  2. Generate your air-gapped submission bundle (81 unseen-family test + 126 sealed vault + 3 suites):")
     print("       python3 examples/my_pipeline.py --team <your-lab-or-handle> --name '<Your Model>'")
     print("  3. Verify locally and inspect your SHA-256 receipt:")
     print("       python3 evaluate.py --submission submissions/<your-lab-or-handle>")
-    print("  4. Open a Pull Request adding submissions/<your-lab-or-handle>/ to enter")
-    print("     LEADERBOARD.md—including locked predictions on 11 live 2027 cancer trials!")
-    print("-" * 86)
+    print("  4. Open a Pull Request adding submissions/<your-lab-or-handle>/ to enter LEADERBOARD.md!")
+    print("-" * 94)
 
 
 if __name__ == "__main__":

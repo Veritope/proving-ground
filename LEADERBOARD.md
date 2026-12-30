@@ -1,34 +1,37 @@
 # Veritope Proving Ground — Live Benchmark Leaderboard
 
-Reproduce every number below locally in <2 seconds with zero external dependencies:
+Reproduce every number below locally in <1 second with zero external dependencies:
 
 ```bash
+python3 quickstart.py
 python3 evaluate.py --all --markdown
 ```
 
 ---
 
-## Overall Standings Across All 4 Tracks
+## Overall Standings: ★ 1,560-Trial Clinical Hill-Climb + 3 Blind Drug-Physics Suites
 
-| Rank | Pipeline / Model | Track 1: 64-Drug Safety (Caught · False Alarms · AUROC) | Track 2: 48-Drug Dynamic AUROC | Track 3: 81-Trial Validation BalAcc | 2027 Trials Locked |
+All clinical trial models below are fit strictly on the **same `1,560` public `CC0` historical human cancer trials (`data/track3_clinical_trials/train_1560.jsonl`)** across `285` target families and evaluated blind on **`81` trials from completely unseen target families (`dev_val_81`)**, where random 3-class guessing (`toxicity_failure`, `efficacy_or_sink_failure`, `clean_clinical_response`) scores `33.3%`. Every PR submission also locks blind predictions on **`126` vault-sealed holdout trials (`sealed_holdout_126_unlabeled.jsonl`)** so nobody can climb the leaderboard by overfitting `dev_val_81`.
+
+| Rank | Pipeline / Model | ★ Clinical Trial Hill-Climb (1,560 Train → 81 Unseen-Family Test) | 64-Drug Whole-Body Safety | 80-Drug Scarred-Organ & Force | 48-Drug Dynamic & Bridge Height |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| #1 | **Veritope Proving Ground (33-Organ Human Body Atlas · TIER_0)** (Veritope) | 29/32 caught · 0/32 false alarms · `0.992` | `1.000` (97.9% acc) | `62.8%` | Yes (`11/11`) |
-| #2 | **1D Sequence & Bare-Protein Proteome Scan** (Reference Baseline) | 27/32 caught · 15/32 false alarms · `0.762` | — | — | — |
-| #3 | **Standard Declared-Target Bulk Organ Screen** (Reference Baseline) | 16/32 caught · 10/32 false alarms · `0.637` | `0.527` (52.1% acc) | — | — |
+| #1 | **Veritope Proving Ground (33-Organ Human Body Atlas · TIER_0)** (Veritope) | **62.1%** bal (`64.2%` acc · Brier `0.552`) | 29/32 caught · 0/32 FP · `0.992` | 40/40 caught · 0/40 FP · `1.000` | 24/24 caught · `1.000` (97.9%) |
+| #2 | **1D Sequence & Static Healthy-Organ Baseline** (Reference Baseline) | **54.4%** bal (`64.2%` acc · Brier `0.547`) | 27/32 caught · 15/32 FP · `0.762` | 0/40 caught · 0/40 FP · `0.500` | 0/24 caught · `0.500` (50.0%) |
+| #3 | **Standard Declared-Target Bulk Organ Screen** (Reference Baseline) | **44.4%** bal (`37.0%` acc · Brier `0.690`) | 16/32 caught · 10/32 FP · `0.637` | 12/40 caught · 15/40 FP · `0.477` | 13/24 caught · `0.527` (52.1%) |
+
+*(Running `python3 quickstart.py` also trains the zero-dependency starter model [`examples/my_pipeline.py`](./examples/my_pipeline.py) live on `train_1560.jsonl` in `<0.1s`, scoring **`50.1%` balanced accuracy** right out of the box—ready for you to replace with your own pipeline!)*
 
 ### Cryptographic Verification Receipts (`SHA-256`)
 
-| Submission ID | Track 1 Receipt | Track 2 Receipt | Track 4 (2027 Lock) Receipt | Bundle Receipt |
-| :--- | :--- | :--- | :--- | :--- |
-| `veritope-proving-ground` | `3ec01f63c8ae5aaf…` | `f3e241d50c54ae1b…` | `c2abdd4613fc1f36…` | `0aa0dc0ab25c9c1c…` |
+| Submission ID | 1,560→81 Clinical Receipt | 126-Trial Vault Lock | 64-Drug Safety Receipt | 80-Drug Scarred-Organ Receipt | 48-Drug Dynamic Receipt | Bundle Receipt |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| `veritope-proving-ground` | `93df45095aa69654…` | `20508cdbe45fef21…` | `3ec01f63c8ae5aaf…` | `a796f122065580ff…` | `f3e241d50c54ae1b…` | `36c47cc41299a72a…` |
 
 ---
 
-## Track 4: Living 2027 Pre-Readout Forecast Ledger (`11` Ongoing Human Cancer Trials)
+## Bonus Living Forecast Registry: 11 Ongoing 2027 Human Cancer Trials (`track4_prospective_2027`)
 
-Because every historical benchmark eventually faces literature leakage, Track 4 scores **time-stamped Git predictions locked before primary completion readouts in `2027-H1` and `2027-H2`**.
-
-**Append-only living forecast protocol:** Whenever a major upgrade lands in the Human Body Atlas prior to trial unblinding (for example, adding `33`-compartment scarred lungs, post-oxaliplatin GI/livers, pressurized cartilage, and `1,560+` historical training trials), we append a new dated snapshot in [`submissions/snapshots_2027/`](./submissions/snapshots_2027/) without overwriting earlier snapshots—so any outside team can audit both our locked predictions and how added human physiology refined them before a single 2027 trial reports results.
+Alongside the `1,560 → 81` clinical trial hill-climb (`+ 126` offline holdout vault), we maintain an append-only pre-readout registry of time-stamped predictions on **`11` ongoing Phase 2/3 human oncology trials scheduled to report primary outcomes in `2027-H1` and `2027-H2`**. Whenever a major upgrade lands in the Human Body Atlas prior to trial unblinding, we append a new dated snapshot in [`submissions/snapshots_2027/`](./submissions/snapshots_2027/) without overwriting earlier snapshots.
 
 | ID | Trial (`ClinicalTrials.gov`) | Therapy & Clinical Setting | Window | Veritope Locked Call | `P(Clean)` · `P(Eff/Sink)` · `P(Tox)` | Biophysical Rationale (Pre-Readout) |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
@@ -53,8 +56,8 @@ Because every historical benchmark eventually faces literature leakage, Track 4 
 
 ---
 
-## How to Challenge #1
+## How to Train on 1,560 Trials & Challenge #1
 
-1. Clone this repository and run `python3 quickstart.py`.
-2. Edit [`examples/my_pipeline.py`](./examples/my_pipeline.py) to call your own 3D structural, single-cell, PK/PD, or ML pipeline inside `run_airgapped(...)`.
+1. Clone this repository and run `python3 quickstart.py` to train the starter model on all `1,560` public `CC0` clinical trials and score all 4 benchmark columns offline in <1 second.
+2. Edit [`examples/my_pipeline.py`](./examples/my_pipeline.py) to plug in your own 3D structural, single-cell, PK/PD, or ML pipeline—training on `train_1560.jsonl` and generating predictions for `dev_val_81`, `sealed_holdout_126`, and the 192 blind drug-physics constructs (`64` whole-body safety + `80` scarred-organ/force + `48` dynamic/bridge-height).
 3. Open a Pull Request adding `submissions/<your-team-slug>/` (see [`CONTRIBUTING.md`](./CONTRIBUTING.md)).

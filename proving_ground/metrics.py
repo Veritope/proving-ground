@@ -220,10 +220,12 @@ def score_clinical_trials_track(
         recalls.append(rec)
         f1s.append(f1)
 
+    correct = sum(cm[c][c] for c in OUTCOME_CLASSES)
     res = {
         "track_id": f"track3_{split_name}",
         "n_trials": len(label_by_id),
         "balanced_accuracy": round(sum(recalls) / 3.0, 4),
+        "accuracy": round(correct / float(max(1, len(label_by_id))), 4),
         "macro_f1": round(sum(f1s) / 3.0, 4),
         "brier_score": round(brier_sum / float(len(label_by_id)), 4),
         "predictions_sha256": canonical_sha256(predictions),

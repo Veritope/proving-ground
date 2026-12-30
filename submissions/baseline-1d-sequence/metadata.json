@@ -1,8 +1,8 @@
 {
   "team": "Reference Baseline",
-  "model_name": "1D Sequence & Bare-Protein Proteome Scan",
+  "model_name": "1D Sequence & Static Healthy-Organ Baseline",
   "short_id": "baseline-1d-sequence",
-  "date_utc": "2026-12-29",
+  "date_utc": "2026-12-30",
   "zero_network_airgapped": true,
   "uses_post_trial_data": false,
   "url": "https://github.com/Veritope/proving-ground"
