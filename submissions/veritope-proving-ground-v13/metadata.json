@@ -1,0 +1,12 @@
+{
+  "team": "Veritope",
+  "model_name": "Veritope Proving Ground v13.0 (Human Body Atlas v1.3 · TIER_0)",
+  "short_id": "veritope-proving-ground-v13",
+  "date_utc": "2026-12-29",
+  "zero_network_airgapped": true,
+  "uses_post_trial_data": false,
+  "track3_recorded_dev_val_balanced_accuracy": 0.6279,
+  "track3_recorded_multilayer_dev_val_balanced_accuracy": 0.6489,
+  "track3_recorded_train_nested_family_cv": 0.5379,
+  "url": "https://veritope.com/notes/whole-body-atlas/"
+}
